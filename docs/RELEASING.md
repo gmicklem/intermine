@@ -47,7 +47,7 @@ export CENTRAL_PASSWORD='...'                                        # Portal to
 
 The version appears in these places; change all of them in one commit (`release: 5.1.2`):
 
-- `plugin/build.gradle`, `intermine/build.gradle`, `bio/build.gradle`, `bio/sources/build.gradle`, `bio/postprocess/build.gradle`, `bio/postprocess-test/build.gradle`: `version '5.1.1'` (the `subprojects { }` block, or the top level in `plugin`).
+- `plugin/build.gradle`, `intermine/build.gradle`, `bio/build.gradle`, `bio/sources/build.gradle`, `bio/postprocess/build.gradle`, `bio/postprocess-test/build.gradle`: `version '5.2.0'` (the `subprojects { }` block, or the top level in `plugin`).
 - `plugin/gradle.properties.in`, `intermine/gradle.properties.in`, `bio/gradle.properties.in`, `bio/sources/gradle.properties.in`, `bio/postprocess/gradle.properties.in`, `bio/postprocess-test/gradle.properties.in`: `systemProp.imVersion` and `systemProp.bioVersion`. The generated `gradle.properties` files are git-ignored; regenerate them with `python3 -I config/lib/install_intermine.py` (or the gate) after editing the `.in` files.
 - `testmine/build.gradle`: `imVersion`.
 - `intermine/webapp/src/main/java/org/intermine/web/logic/Constants.java`: `INTERMINE_VERSION`.
@@ -67,7 +67,7 @@ java -cp /tmp/elsweep/out:$CP ElSweep intermine/webapp/src bio/webapp/src
 
 3. Check that no asset is loaded from `cdn.intermine.org` (gone): `grep -rn --exclude-dir=vendor cdn.intermine.org intermine/webapp/src/main intermine/api/src/main bio/webapp/src/main` must print only the places that name it on purpose, namely `WebUtil.java` (the mapping of old absolute URLs to `vendor/`, and its warning), a comment in `htmlHead.jsp` and a comment in `global.web.properties`; the files of `vendor/` are checked against `vendor/SHA256SUMS` (`cd intermine/webapp/src/main/webapp/vendor && sha256sum -c SHA256SUMS`) and still name the host in a json3 fallback that never runs (see its README). No `head.*` property may start with `http://cdn.intermine.org` or use `head.cdn.location`.
 4. Run the full gate (below) on the commit that will be released.
-5. Tag the release commit `intermine-X.Y.Z` (for example `intermine-5.1.1`) and push the tag. Older releases use the same naming (`intermine-5.1.0`).
+5. Tag the release commit `intermine-X.Y.Z` (for example `intermine-5.2.0`) and push the tag. Older releases use the same naming (`intermine-5.1.0`).
 
 ## 2. Build and verify locally
 
@@ -91,9 +91,9 @@ Then run the unit tests and checkstyle as CI does (`./gradlew build checkstyleMa
 
 Smoke test with a deployer: in a checkout of a mine (for example `humanmine` or `flymine`), set `imVersion` and `bioVersion` in its `gradle.properties` to the new version, add `mavenLocal()` (or the `/tmp/im-m2` directory) to the repositories of its `buildscript` and `repositories` blocks, and run `./gradlew :dbmodel:compileJava :webapp:war`. The plugin and the `intermine-webapp:classes` and `bio-webapp` artifacts must resolve from the local repository.
 
-## 3. Release 5.1.1 (Gradle 6.9.4, manual bundle upload)
+## 3. Release 5.2.0 (Gradle 6.9.4, manual bundle upload)
 
-5.1.1 is built on Gradle 6.9.4 so that the plugin stays usable by mines that are still on Gradle 4.9.
+5.2.0 is built on Gradle 6.9.4 so that the plugin stays usable by mines that are still on Gradle 4.9.
 Releasing needs only JDK 8, the build wrappers and `curl`.
 
 1. Make sure the working tree is the tagged release commit and the environment of "One-time setup" is exported.
@@ -111,7 +111,7 @@ done
 
 ```bash
 unzip -Z1 intermine/build/central-bundle/intermine-bundle.zip | grep -v '/$' | head -30
-unzip -p intermine/build/central-bundle/intermine-bundle.zip org/intermine/intermine-webapp/5.1.1/intermine-webapp-5.1.1.pom | head -30   # packaging war, provided scopes
+unzip -p intermine/build/central-bundle/intermine-bundle.zip org/intermine/intermine-webapp/5.2.0/intermine-webapp-5.2.0.pom | head -30   # packaging war, provided scopes
 ```
 
 4. Upload each bundle to the Portal, as a user-managed deployment so that it is validated but not yet released:
@@ -123,7 +123,7 @@ for z in plugin/build/central-bundle/plugin-bundle.zip intermine/build/central-b
          bio/postprocess/build/central-bundle/bio-postprocess-bundle.zip; do
   n=$(basename "$z" .zip)
   curl --fail-with-body -sS -X POST -H "Authorization: Bearer $TOKEN" \
-       -F "bundle=@$z" "https://central.sonatype.com/api/v1/publisher/upload?name=$n-5.1.1&publishingType=USER_MANAGED"
+       -F "bundle=@$z" "https://central.sonatype.com/api/v1/publisher/upload?name=$n-5.2.0&publishingType=USER_MANAGED"
   echo "  <- deployment id for $n"
 done
 ```
@@ -132,11 +132,11 @@ done
 5. When all five show `VALIDATED`, publish them in the Portal UI (Publish), or with `curl -sS -X POST -H "Authorization: Bearer $TOKEN" https://central.sonatype.com/api/v1/publisher/deployment/<id>`. Publishing cannot be undone: a version on Central can never be changed or deleted. Use `publishingType=AUTOMATIC` instead of `USER_MANAGED` in step 4 only once the procedure has been proven.
 6. If a deployment fails validation, drop it in the Portal UI, fix the cause and upload that bundle again; nothing is released until a deployment is published.
 
-### 5.1.1 changes (for the release notes)
+### 5.2.0 changes (for the release notes)
 
-Deployer-visible security and packaging fixes in 5.1.1 compared with 5.1.0 (the same fixes are in 6.0.0):
+Deployer-visible security and packaging fixes in 5.2.0 compared with 5.1.0 (the same fixes are in 6.0.0):
 
-1. `intermine.properties` (the developer's test database user and password) is no longer in `bio-model-5.1.1.jar` and `intermine-testresources-5.1.1.jar`, and the plugin excludes it from the jar of every project that applies a dbmodel plugin. `default.intermine.properties` is unchanged.
+1. `intermine.properties` (the developer's test database user and password) is no longer in `bio-model-5.2.0.jar` and `intermine-testresources-5.2.0.jar`, and the plugin excludes it from the jar of every project that applies a dbmodel plugin. `default.intermine.properties` is unchanged.
 2. `bio-webapp` war: log4j-core, log4j-api and log4j-slf4j-impl 2.5 (Log4Shell, CVE-2021-44228; brought by biojava) are gone.
 3. `bio-webapp` war: junit, hamcrest-core and spring-test are gone.
 4. `intermine-webapp` war has one antlr and one javax.inject; `bio-webapp` war has no second Jackson 2.7, commons-lang3 3.4, jcl-over-slf4j 1.7.19 or logback (from ols-client).
@@ -161,7 +161,7 @@ Deployer-visible security and packaging fixes in 5.1.1 compared with 5.1.0 (the 
 
 ## 4. Release 6.0.0 (Gradle 8.14, with the plugin and build upgrade)
 
-6.0.0 ships the Gradle 8.14 build and plugin (steps 2 and 3 of `decisions/gradle-upgrade-path.md`). The publishing scripts are written for Gradle 6.9.4 and also work unchanged on 7.x and 8.x (tested on 8.14.6 with JDK 17 against a sample multi-project build with a war module), so the procedure is the same as for 5.1.1:
+6.0.0 ships the Gradle 8.14 build and plugin (steps 2 and 3 of `decisions/gradle-upgrade-path.md`). The publishing scripts are written for Gradle 6.9.4 and also work unchanged on 7.x and 8.x (tested on 8.14.6 with JDK 17 against a sample multi-project build with a war module), so the procedure is the same as for 5.2.0:
 
 - Run the five `centralBundle` builds with the Gradle 8.14 wrappers, then upload with the same `curl` calls (use the new version in `name=`).
 - The Portal plugin `com.gradleup.nmcp` was evaluated and vetted (`decisions/package-vetting.md`). It is safe but is not used: it needs JDK 17 and Gradle 8.2+ to run, the builds still run on JDK 8, and it would only replace the zip and the `curl` call above. Revisit it when the builds move to JDK 17 and become one composite build, where a single aggregated deployment (`com.gradleup.nmcp.aggregation`, credentials from `CENTRAL_USERNAME` / `CENTRAL_PASSWORD`, `nmcpAggregation { centralPortal { username = ...; password = ...; publishingType = 'USER_MANAGED' } }`) is worth the extra dependency.
@@ -170,7 +170,7 @@ Deployer-visible security and packaging fixes in 5.1.1 compared with 5.1.0 (the 
 
 ## 5. After the release
 
-1. Wait for the deployments to reach `PUBLISHED` (a few minutes up to an hour), then check that the files are visible, for example `https://repo1.maven.org/maven2/org/intermine/plugin/5.1.1/` and `https://repo1.maven.org/maven2/org/intermine/intermine-webapp/5.1.1/` (war, `-classes`, `-sources`, `-javadoc`, POM and signatures). The search index at https://central.sonatype.com can lag by up to a day.
+1. Wait for the deployments to reach `PUBLISHED` (a few minutes up to an hour), then check that the files are visible, for example `https://repo1.maven.org/maven2/org/intermine/plugin/5.2.0/` and `https://repo1.maven.org/maven2/org/intermine/intermine-webapp/5.2.0/` (war, `-classes`, `-sources`, `-javadoc`, POM and signatures). The search index at https://central.sonatype.com can lag by up to a day.
 2. Check one POM against the previous release: packaging `war` for `intermine-webapp` and `bio-webapp`, scopes `compile`/`runtime`/`provided` as before.
 3. From a clean cache, resolve the plugin and `intermine-webapp:classes` in a mine: `./gradlew --refresh-dependencies :dbmodel:tasks` with only Maven Central as repository.
 4. Update the mines (`humanmine`, `flymine`): `imVersion` and `bioVersion` in `gradle.properties` to the released version, then build them.

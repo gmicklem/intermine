@@ -30,11 +30,11 @@ Taglib functions (`fn:`, `imf:`) are not loaded, so a stub `FunctionMapper` reso
 Jasper checks argument counts against that method, so any call with another number of arguments reports
 `Function [x] specifies [1] params, but [n] were declared`.
 Those messages are the stub's doing, not the JSP's, and `ElSweep` drops them. Parse-time errors, which include the identifier check,
-are raised before the arity check, so this filter cannot hide a keyword failure. (About 170 such false positives appear without it on InterMine 5.1.1.)
+are raised before the arity check, so this filter cannot hide a keyword failure. (About 170 such false positives appear without it on InterMine 5.2.0.)
 
-## Results on InterMine 5.1.1
+## Results on InterMine 5.2.0
 
-- `e8035a509e` (release/5.1.1-candidate before the fix): 246 files, 3786 expressions, **10 failures**:
+- `e8035a509e` (release/5.2.0-candidate before the fix): 246 files, 3786 expressions, **10 failures**:
   `widget.jsp:16`, `template.jsp:148`, `historyBagView.jsp:146`, `objectView.jsp:60,66,101`, `tablePageLinks.jsp:14,24,38`, `bio/webapp/.../model/dataSourceShort.jsp:9`.
 - With the im-89g.17 fixes (`3e84aebf7a`, the `.class` and keyword fixes from im-jqz.37 / im-jqz.38): 246 files, 3786 expressions, **0 failures**.
 
