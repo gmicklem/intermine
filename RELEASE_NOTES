@@ -12,8 +12,10 @@ InterMine 5.2.0 (unreleased)
 Maintenance release for mines on JDK 8. A mine can stay on Gradle 4.9 or move to 6.9.4
 (recommended), but it is not a drop-in update. A mine that stays on Gradle 4.9 sets imVersion and
 bioVersion to 5.2.0, removes the gretty line (which fails today with any InterMine version) and, to
-build its war, sets webXml on its War task and runs :webapp:copyWebappContent once first. The move
-to Gradle 6.9.4 also needs the stopExecutionIfEmpty() line deleted.
+build its war from a fresh checkout, runs :webapp:copyWebappContent once first (webXml on its War
+task is optional: the war has its web.xml without it, and with it a build that skipped that run
+fails instead of writing a war without web.xml; built with HumanMine on Gradle 4.9 and 6.9.4,
+8 December 2026). The move to Gradle 6.9.4 also needs the stopExecutionIfEmpty() line deleted.
 5.2.0 carries a minor number, not a patch number, because of these build file edits and because
 the dependency scopes in the bio-source POMs changed.
 To upgrade: docs/UPGRADING-build.md, section "5.0.x, 5.1.0 or 5.1.1 to 5.2.0";
@@ -26,8 +28,9 @@ Build and upgrading
 - Set imVersion and bioVersion to 5.2.0 in the mine's gradle.properties. Delete
   inputs.sourceFiles.stopExecutionIfEmpty() from the mine's build.gradle, and remove the gretty
   line (it needs jcenter, which is gone); make soTermListFilePath and soAdditionFilePath absolute
-  ("$rootDir/..."). A mine that builds its war on this line also sets webXml on its War task
-  and runs :webapp:copyWebappContent once before the first :webapp:war. The steps and the errors you
+  ("$rootDir/..."). A mine that builds its war on this line runs :webapp:copyWebappContent once
+  before the first :webapp:war of a fresh checkout, on Gradle 4.9 as on 6.9.4; webXml on its War
+  task is optional (it makes a build that skipped that run fail). The steps and the errors you
   will meet are in UPGRADING-build.md.
 - Publishing: the maven plugin and OSSRH uploadArchives are replaced by maven-publish and a signed
   bundle for the Central Portal (centralBundle task). Generated POMs keep the scopes of 5.1.0, except
