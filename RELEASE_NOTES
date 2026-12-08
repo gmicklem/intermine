@@ -7,17 +7,18 @@
  * information or http://www.gnu.org/copyleft/lesser.html.
  *
  */
-InterMine 5.1.1 (unreleased)
+InterMine 5.2.0 (unreleased)
 
 Non-breaking release for mines on JDK 8. A mine can stay on Gradle 4.9 or move to 6.9.4
 (recommended). The only edit that does not depend on InterMine is the one every mine needs for
-any Gradle from 5.0 on. To upgrade: docs/UPGRADING-build.md, section "5.0.x or 5.1.0 to 5.1.1";
-to release: docs/RELEASING.md, "5.1.1 changes" and "Release 5.1.1".
+any Gradle from 5.0 on. To upgrade: docs/UPGRADING-build.md, section "5.0.x, 5.1.0 or 5.1.1 to 5.2.0";
+to release: docs/RELEASING.md, "5.2.0 changes" and "Release 5.2.0".
+5.2.0 is a minor release because mines must change their build (see docs/UPGRADING-build.md); 5.1.1 is a separate patch release of 5.1.0.
 
 Build and upgrading
 - The Gradle wrapper of every InterMine build is 6.9.4 (downloaded with its checksum verified).
   The plugin still runs on Gradle 4.9, so a mine does not have to move.
-- Set imVersion and bioVersion to 5.1.1 in the mine's gradle.properties. Delete
+- Set imVersion and bioVersion to 5.2.0 in the mine's gradle.properties. Delete
   inputs.sourceFiles.stopExecutionIfEmpty() from the mine's build.gradle, and remove the gretty
   line (it needs jcenter, which is gone); make soTermListFilePath and soAdditionFilePath absolute
   ("$rootDir/..."). A mine that builds its war on this line also sets webXml on its War task
@@ -30,7 +31,7 @@ Build and upgrading
 
 Security and dependency updates
 - intermine.properties (the developer's test database user and password) is no longer in
-  bio-model-5.1.1.jar and intermine-testresources-5.1.1.jar, and the plugin excludes it from the jar
+  bio-model-5.2.0.jar and intermine-testresources-5.2.0.jar, and the plugin excludes it from the jar
   of every project that applies a dbmodel plugin.
 - bio-webapp war: log4j-core, log4j-api and log4j-slf4j-impl 2.5 (Log4Shell, CVE-2021-44228, brought
   by biojava) are gone; junit, hamcrest-core and spring-test are gone.

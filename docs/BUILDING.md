@@ -1,6 +1,6 @@
-# Building InterMine (5.1.1 line)
+# Building InterMine (5.2.0 line)
 
-How the back-end code in this branch (`release/5.1.1-candidate`) is built. For releasing see [RELEASING.md](RELEASING.md), for mines (humanmine, flymine, ...) that use the InterMine Gradle plugin see [UPGRADING-build.md](UPGRADING-build.md). The 6.0.0 line (Gradle 8.14.6, JDK 17) is on the `maint-2026` branch and has its own page.
+How the back-end code in this branch (`release/5.2.0-candidate`) is built. For releasing see [RELEASING.md](RELEASING.md), for mines (humanmine, flymine, ...) that use the InterMine Gradle plugin see [UPGRADING-build.md](UPGRADING-build.md). The 6.0.0 line (Gradle 8.14.6, JDK 17) is on the `maint-2026` branch and has its own page.
 
 ## Requirements
 
