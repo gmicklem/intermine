@@ -165,11 +165,15 @@ Documentation
 
 InterMine 5.2.0 (unreleased)
 
-Non-breaking release for mines on JDK 8. A mine can stay on Gradle 4.9 or move to 6.9.4
-(recommended). The only edit that does not depend on InterMine is the one every mine needs for
-any Gradle from 5.0 on. To upgrade: docs/UPGRADING-build.md, section "5.0.x, 5.1.0 or 5.1.1 to 5.2.0";
+Maintenance release for mines on JDK 8. A mine can stay on Gradle 4.9 or move to 6.9.4
+(recommended), but it is not a drop-in update. A mine that stays on Gradle 4.9 sets imVersion and
+bioVersion to 5.2.0, removes the gretty line (which fails today with any InterMine version) and, to
+build its war, sets webXml on its War task and runs :webapp:copyWebappContent once first. The move
+to Gradle 6.9.4 also needs the stopExecutionIfEmpty() line deleted.
+5.2.0 carries a minor number, not a patch number, because of these build file edits and because
+the dependency scopes in the bio-source POMs changed.
+To upgrade: docs/UPGRADING-build.md, section "5.0.x, 5.1.0 or 5.1.1 to 5.2.0";
 to release: docs/RELEASING.md, section 3 "Release 5.2.0".
-5.2.0 is a minor release because mines must change their build (see docs/UPGRADING-build.md).
 5.1.1 (below) is the security release of 5.1.0; its two fixes are in 5.2.0 as well.
 
 Build and upgrading
@@ -217,7 +221,7 @@ Jar and war contents
   one version (1.0.2).
 - The POMs of intermine-webtasks and intermine-jbrowse-endpoint name intermine-webapp:classes, not
   the 12 MB war, so a mine's war no longer carries intermine-webapp-<version>.war in WEB-INF/lib.
-  (A build against the 5.1.0 POM still needs classpath = classpath.filter { !it.name.endsWith('.war') }
+  (A build against the 5.1.0 or 5.1.1 POM still needs classpath = classpath.filter { !it.name.endsWith('.war') }
   on the War task.)
 - The plugin leaves the legacy ant:ant jar (compile('ant:ant:1.6.5') of a mine) out of the war,
   with a warning, and sets duplicatesStrategy = EXCLUDE on the mine's War tasks.

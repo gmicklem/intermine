@@ -57,7 +57,7 @@ class CreateSoModelTest {
         assert !mine.file('dbmodel/dbmodel').exists()
     }
 
-    /** The absolute form that the 5.1.1 upgrade notes ask for ("$rootDir/dbmodel/...") still works. */
+    /** The absolute form that the 5.2.0 upgrade notes ask for ("$rootDir/dbmodel/...") still works. */
     @Test
     void absoluteSoPathsStillWork() {
         TestMine mine = TestMine.create('createSoModel-absolute')

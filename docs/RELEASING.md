@@ -2,7 +2,7 @@
 
 Two releases are planned from two branches of https://github.com/gmicklem/intermine:
 
-- **5.2.0**: the non-breaking release, on Gradle 6.9.4 and JDK 8, from the branch `release/5.2.0-candidate` (the last 6.9.4 state; section 3). Mines on Gradle 4.9 keep working with its plugin.
+- **5.2.0**: the minor release, on Gradle 6.9.4 and JDK 8, from the branch `release/5.2.0-candidate` (the last 6.9.4 state; section 3). Its plugin still runs on Gradle 4.9; a mine's build files need a few small edits (UPGRADING-build.md).
 - **6.0.0**: the breaking release, on Gradle 8.14.6 and JDK 17, from `maint-2026` (section 4). `maint-2026` is already versioned 6.0.0 (one catalog entry, see "Version bump"), so a build of that branch publishes `6.0.0` artifacts, to Maven Central only when the release is cut.
 
 InterMine publishes these builds to Maven Central under the group `org.intermine`:
