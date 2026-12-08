@@ -9,11 +9,11 @@
  */
 InterMine 6.0.0 (unreleased)
 
-BREAKING release: a mine's build files must change. Everything in 5.1.1 (below) is also in 6.0.0,
+BREAKING release: a mine's build files must change. Everything in 5.2.0 (below) is also in 6.0.0,
 except where an entry here replaces it (the Gradle wrapper is 8.14.6, Apache Ant is 1.10.18, and
 the DWR include list is two methods shorter: getColumnSummary and getResultsSize, which only
 removed JavaScript called).
-Deployer guide, step by step: docs/UPGRADING-build.md, section "5.1.1 to 6.0.0 (Gradle 8.14)".
+Deployer guide, step by step: docs/UPGRADING-build.md, section "5.2.0 to 6.0.0 (Gradle 8.14)".
 Release procedure: docs/RELEASING.md.
 
 Which versions go together
@@ -23,7 +23,7 @@ Which versions go together
 - Build with JDK 17 (JDK 8 also works with a Gradle deprecation notice; 21 was checked). The jars
   are still Java 8 bytecode, so Tomcat may stay on JDK 8, and CI tests JDK 8 and 17. See UPGRADING-build.md,
   "JDK for 6.0.0".
-- A mine that is not ready for Gradle 8.14 and JDK 17 stays on 5.1.1.
+- A mine that is not ready for Gradle 8.14 and JDK 17 stays on 5.2.0.
 
 What a mine's build files need (UPGRADING-build.md, "Steps")
 - Wrapper to Gradle 8.14.6 (step 1), 6.0.+ in gradle.properties (step 2).
@@ -78,7 +78,7 @@ What was replaced
 - Publishing: the old maven plugin and the OSSRH uploadArchives are gone; InterMine publishes
   with maven-publish and the Central Portal (docs/RELEASING.md). Mines only consume the
   artifacts. The POMs keep the old scopes (compile, runtime, provided).
-- Bio-source POM scopes (a change from 5.1.0 that applies to 5.1.1 as well): most dependencies of a
+- Bio-source POM scopes (a change from 5.1.0 that applies to 5.2.0 as well): most dependencies of a
   bio-source-* jar are scope runtime, not compile. A mine's own bio-sources project that compiles
   against classes of an org.intermine bio-source jar must declare the bio-source jars and the
   libraries it imports (org.postgresql, com.zaxxer.hikari, commons-logging, ...) itself. See
@@ -94,7 +94,7 @@ What was removed
 - Dead third-party hosts: nothing in the webapp loads cdn.intermine.org, cdn.rawgit.com,
   www.google.com/jsapi or the Google Charts loader. The list analysis page draws its charts with a
   small local script (js/google-charts-shim.js, inline SVG, no library); the war carries the
-  libraries it needs in vendor/ (see 5.1.1).
+  libraries it needs in vendor/ (see 5.2.0).
 - OpenID 2.0 login (the /openid servlet, openid-providers.properties, JOpenId, the openid.allowed
   property). OAuth2 / OpenID Connect login is unchanged. A mine's own openid-providers.properties or
   openid-auth servlet entry can be deleted.
@@ -119,7 +119,7 @@ What was removed
   application's InitialiserPlugin reads it at start-up.
 
 Web application and web services
-- DWR is locked down in the shipped web.xml and dwr.xml (also in 5.1.1): no debug pages, no GET
+- DWR is locked down in the shipped web.xml and dwr.xml (also in 5.2.0): no debug pages, no GET
   calls, no reverse Ajax, only the AjaxServices methods the pages call, no Java exception details
   to the browser. A mine with its own web.xml or dwr.xml must take the same changes; a page of
   your own that calls another AjaxServices method needs an <include method="..."/> line
@@ -134,7 +134,7 @@ Web application and web services
   are still accepted (the old charset is tried as a fallback).
 - The chromosome distribution widget no longer fails with HTTP 500 for a list whose objects have no
   filter value; the metabolic gene summary skips fields that the model lacks.
-- RDF export and list/upload fixes of 5.1.1 (CURIE expansion, unique temporary list names,
+- RDF export and list/upload fixes of 5.2.0 (CURIE expansion, unique temporary list names,
   atomic rename, keyword search facets, user profile id collisions) are all included.
 
 Data loading
@@ -163,17 +163,19 @@ Documentation
   docs/RELEASING.md, docs/tools/ (ElSweep.java, the JSP EL sweep, and the webapp sweeps msgkeys.py,
   tilescheck.py and classrefs.py), README, CONTRIBUTING.
 
-InterMine 5.1.1 (unreleased)
+InterMine 5.2.0 (unreleased)
 
 Non-breaking release for mines on JDK 8. A mine can stay on Gradle 4.9 or move to 6.9.4
 (recommended). The only edit that does not depend on InterMine is the one every mine needs for
-any Gradle from 5.0 on. To upgrade: docs/UPGRADING-build.md, section "5.0.x or 5.1.0 to 5.1.1";
-to release: docs/RELEASING.md, section 3 "Release 5.1.1".
+any Gradle from 5.0 on. To upgrade: docs/UPGRADING-build.md, section "5.0.x, 5.1.0 or 5.1.1 to 5.2.0";
+to release: docs/RELEASING.md, section 3 "Release 5.2.0".
+5.2.0 is a minor release because mines must change their build (see docs/UPGRADING-build.md).
+5.1.1 (below) is the security release of 5.1.0; its two fixes are in 5.2.0 as well.
 
 Build and upgrading
 - The Gradle wrapper of every InterMine build is 6.9.4 (downloaded with its checksum verified).
   The plugin still runs on Gradle 4.9, so a mine does not have to move.
-- Set imVersion and bioVersion to 5.1.1 in the mine's gradle.properties. Delete
+- Set imVersion and bioVersion to 5.2.0 in the mine's gradle.properties. Delete
   inputs.sourceFiles.stopExecutionIfEmpty() from the mine's build.gradle, and remove the gretty
   line (it needs jcenter, which is gone); make soTermListFilePath and soAdditionFilePath absolute
   ("$rootDir/..."). A mine that builds its war on this line also sets webXml on its War task
@@ -185,8 +187,13 @@ Build and upgrading
 - The plugin builds with lazy task configuration and runs its Ant tasks on runtimeClasspath.
 
 Security and dependency updates
+- The two security fixes released in 5.1.1 and 5.0.9 on 8 December 2026 are included: the XML
+  parser refuses any DOCTYPE and loads nothing external (GHSA-qwg8-vp66-4q94, reported by Santosh
+  Kumar Puppala, https://github.com/Santoshkumarpuppala), and the classic web application actions
+  and DWR methods that lacked authorisation checks have them (GHSA-vmm3-v783-wgpg, found by the
+  InterMine maintainers). The behaviour changes are listed under InterMine 5.1.1 below.
 - intermine.properties (the developer's test database user and password) is no longer in
-  bio-model-5.1.1.jar and intermine-testresources-5.1.1.jar, and the plugin excludes it from the jar
+  bio-model-5.2.0.jar and intermine-testresources-5.2.0.jar, and the plugin excludes it from the jar
   of every project that applies a dbmodel plugin.
 - bio-webapp war: log4j-core, log4j-api and log4j-slf4j-impl 2.5 (Log4Shell, CVE-2021-44228, brought
   by biojava) are gone; junit, hamcrest-core and spring-test are gone.
@@ -270,6 +277,47 @@ Documentation, CI
 - GitHub Actions workflows modernised (PostgreSQL 15+ privileges, current action versions),
   Dependabot for Gradle and Actions, README badges and contributing documents updated.
 
+InterMine 5.1.1 (December 2026, security release)
+
+Two security fixes for every InterMine web application and build up to and including 5.1.0.
+Please upgrade as soon as you can; the GitHub security advisories of the repository give details.
+
+- XML parsing. Reported by Santosh Kumar Puppala (https://github.com/Santoshkumarpuppala), thank you.
+  InterMine's XML parser accepted document type declarations and resolved external entities in
+  XML sent to the web application (saved queries, templates, lists, tags and query XML, in the
+  classic pages and the web services). The parser (org.intermine.metadata.SAXParser and
+  org.intermine.util.SAXParser) now refuses any DOCTYPE and never loads external entities, DTDs or
+  XIncludes. The web service query validator and the services listing use the same parser.
+- Missing authorisation checks. Found by the InterMine maintainers while reviewing the first report.
+  Several classic web application actions and AJAX (DWR) methods did not check who called them:
+  account API keys, superuser management, tag import, export and deletion, adding and removing
+  list items, template export, usage statistics, template summaries and the news preview. Each now
+  checks the visitor's own account or superuser rights, and a profile without a user name can no
+  longer delete or list other users' tags.
+
+Behaviour changes that mine maintainers must know about:
+- A mine's own data source (converter or retriever) that parses a file containing a DOCTYPE with
+  SAXParser.parse now gets an error: use SAXParser.parseAllowingDoctype for such trusted files (it
+  accepts the declaration and still loads nothing external). The bundled entrez-organism,
+  update-publications and interpro sources already do. InterMine's own XML formats (model, items,
+  project, queries, templates, lists, tags) have no DOCTYPE and are not affected.
+- Tag import (importTags.do, linked from MyMine) is for the superuser only; others get HTTP 403.
+- Tag export (exportTags.do) needs a login; anonymous visitors get HTTP 403.
+- The DWR methods generateApiKey and deleteApiKey act only on the caller's own account.
+- modifySuperUser.do and summariseTemplates.do, the preCompute and summarise DWR methods and the
+  usage statistics (TrackAjaxServices) are for the superuser only.
+- Adding items to and removing items from a list on the list page works on the visitor's own lists
+  only, as the list web services already did.
+- The news preview fetches only the mine's configured feed (web property project.rss).
+- Classic loadQuery.do?method=xml answers HTTP 400 with a fixed message for query XML that the
+  parser refuses; the query web services answer HTTP 400 as well, and the classic import forms
+  show a form error.
+
+Upgrading from 5.1.0: set systemProp.imVersion=5.1.1 and systemProp.bioVersion=5.1.1 in your mine's
+gradle.properties, then rebuild and redeploy the webapp (for example ./gradlew clean, then
+./gradlew cargoRedeployRemote). No database rebuild is needed. Afterwards a superuser should check
+the list of superusers and the API keys of administrative accounts.
+
 InterMine 5.1.0 (August 2022)
 
 #2025 - FAIR: PURLs come from config file
@@ -284,6 +332,10 @@ InterMine 5.1.0 (August 2022)
 #2389 - Improve term assigned to the intermine entity
 #2390 - Apply ontology terms to the attributes too
 #2391 - Missing term applied to the additions file after merging
+
+InterMine 5.0.9 (December 2026, security release)
+
+5.0.8 plus the two security fixes of 5.1.1 (see above), for mines that stay on the 5.0 line.
 
 InterMine 5.0.8 (June 2022)
 

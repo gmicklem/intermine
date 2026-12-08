@@ -2,7 +2,7 @@
 
 Two releases are planned from two branches of https://github.com/gmicklem/intermine:
 
-- **5.1.1**: the non-breaking release, on Gradle 6.9.4 and JDK 8, from the branch `release/5.1.1-candidate` (the last 6.9.4 state; section 3). Mines on Gradle 4.9 keep working with its plugin.
+- **5.2.0**: the non-breaking release, on Gradle 6.9.4 and JDK 8, from the branch `release/5.2.0-candidate` (the last 6.9.4 state; section 3). Mines on Gradle 4.9 keep working with its plugin.
 - **6.0.0**: the breaking release, on Gradle 8.14.6 and JDK 17, from `maint-2026` (section 4). `maint-2026` is already versioned 6.0.0 (one catalog entry, see "Version bump"), so a build of that branch publishes `6.0.0` artifacts, to Maven Central only when the release is cut.
 
 InterMine publishes these builds to Maven Central under the group `org.intermine`:
@@ -50,7 +50,7 @@ export CENTRAL_PASSWORD='...'                                        # Portal to
 
 ### Version bump
 
-The version appears in these places; `maint-2026` carries the 6.0.0 number from the start (im-89g.10), so cutting the release changes none of them; this list is where the number lives, and what to change for a later 6.0.x or 6.1.0. On `release/5.1.1-candidate` there is no version catalog: the version is `version '5.1.1'` in each of the `build.gradle` files below (`subprojects { }` block, or the top level in `plugin`), and `imVersion` in `testmine/build.gradle`, and it is already 5.1.1. On `maint-2026` the catalog is the only build-file edit (`release: 6.0.1`, say):
+The version appears in these places; `maint-2026` carries the 6.0.0 number from the start (im-89g.10), so cutting the release changes none of them; this list is where the number lives, and what to change for a later 6.0.x or 6.1.0. On `release/5.2.0-candidate` there is no version catalog: the version is `version '5.2.0'` in each of the `build.gradle` files below (`subprojects { }` block, or the top level in `plugin`), and `imVersion` in `testmine/build.gradle`, and it is already 5.2.0. On `maint-2026` the catalog is the only build-file edit (`release: 6.0.1`, say):
 
 - `gradle/libs.versions.toml`: `intermine = "6.0.0"` in `[versions]`. `plugin`, `intermine`, `bio`, `bio/sources`, `bio/postprocess`, `bio/postprocess-test` and `testmine` all read it as `libs.versions.intermine` (the plugin too since im-89g.13, so no `build.gradle` has a version number of its own).
 - Nothing in the `gradle.properties.in` templates: `config/lib/install_intermine.py` writes `systemProp.imVersion` and `systemProp.bioVersion` of every generated `gradle.properties` from the `intermine` entry of `gradle/libs.versions.toml` (one version for all modules, so there is no separate `bio` entry). The generated files are git-ignored: regenerate them with `python3 -I config/lib/install_intermine.py` (or the gate) after the catalog edit, before building. (Before im-ee7.67 the six templates hard-coded the version and had to be edited with the catalog.)
@@ -74,11 +74,11 @@ java -cp /tmp/elsweep/out:$CP ElSweep intermine/webapp/src bio/webapp/src
 
 3. Check that no asset is loaded from `cdn.intermine.org` (gone): `grep -rn --exclude-dir=vendor cdn.intermine.org intermine/webapp/src/main intermine/api/src/main bio/webapp/src/main` must print only the places that name it on purpose, namely `WebUtil.java` (the mapping of old absolute URLs to `vendor/`, and its warning), a comment in `htmlHead.jsp` and a comment in `global.web.properties`; the files of `vendor/` are checked against `vendor/SHA256SUMS` (`cd intermine/webapp/src/main/webapp/vendor && sha256sum -c SHA256SUMS`) and still name the host in a json3 fallback that never runs (see its README). No `head.*` property may start with `http://cdn.intermine.org` or use `head.cdn.location`.
 4. Run the full gate (below) on the commit that will be released.
-5. Tag the release commit `intermine-X.Y.Z` (for example `intermine-5.1.1`) and push the tag. Older releases use the same naming (`intermine-5.1.0`).
+5. Tag the release commit `intermine-X.Y.Z` (for example `intermine-5.2.0`) and push the tag. Older releases use the same naming (`intermine-5.1.0`).
 
 ## 2. Build and verify locally
 
-Use the wrapper of each build, with JDK 17 for 6.0.0 (JDK 8 for 5.1.1: its Gradle 6.9.4 does not run on JDK 17). The jars are Java 8 bytecode with either JDK; to check, `unzip -p <jar> <some>.class | head -c 8 | od -An -j6 -N2 -tu1` prints `0 52`. Build in this order, because later builds resolve the jars of earlier builds from `build/libs`: plugin, intermine, bio, bio/sources, bio/postprocess.
+Use the wrapper of each build, with JDK 17 for 6.0.0 (JDK 8 for 5.2.0: its Gradle 6.9.4 does not run on JDK 17). The jars are Java 8 bytecode with either JDK; to check, `unzip -p <jar> <some>.class | head -c 8 | od -An -j6 -N2 -tu1` prints `0 52`. Build in this order, because later builds resolve the jars of earlier builds from `build/libs`: plugin, intermine, bio, bio/sources, bio/postprocess.
 
 ```bash
 export LANG=C.UTF-8 LC_ALL=C.UTF-8        # javadoc fails on non-ASCII sources under an ASCII locale
@@ -99,9 +99,9 @@ Then run the unit tests and checkstyle as CI does (`./gradlew build checkstyleMa
 
 Smoke test with a deployer: in a checkout of a mine (for example `humanmine` or `flymine`), set `imVersion` and `bioVersion` in its `gradle.properties` to the new version, add `mavenLocal()` (or the `/tmp/im-m2` directory) to the repositories of its `buildscript` and `repositories` blocks, and run `./gradlew :dbmodel:compileJava :webapp:war`. The plugin and the `intermine-webapp:classes` and `bio-webapp` artifacts must resolve from the local repository.
 
-## 3. Release 5.1.1 (Gradle 6.9.4, manual bundle upload)
+## 3. Release 5.2.0 (Gradle 6.9.4, manual bundle upload)
 
-5.1.1 is built from the branch `release/5.1.1-candidate`, on Gradle 6.9.4, so that the plugin stays usable by mines that are still on Gradle 4.9 (checked: see [UPGRADING-build.md](UPGRADING-build.md)).
+5.2.0 is built from the branch `release/5.2.0-candidate`, on Gradle 6.9.4, so that the plugin stays usable by mines that are still on Gradle 4.9 (checked: see [UPGRADING-build.md](UPGRADING-build.md)).
 Releasing needs only JDK 8, the build wrappers and `curl`. Check out that branch first.
 
 1. Make sure the working tree is the tagged release commit and the environment of "One-time setup" is exported.
@@ -118,7 +118,7 @@ done
 
 ```bash
 unzip -Z1 intermine/build/central-bundle/intermine-bundle.zip | grep -v '/$' | head -30
-unzip -p intermine/build/central-bundle/intermine-bundle.zip org/intermine/intermine-webapp/5.1.1/intermine-webapp-5.1.1.pom | head -30   # packaging war, provided scopes
+unzip -p intermine/build/central-bundle/intermine-bundle.zip org/intermine/intermine-webapp/5.2.0/intermine-webapp-5.2.0.pom | head -30   # packaging war, provided scopes
 ```
 
 4. Upload each bundle to the Portal, as a user-managed deployment so that it is validated but not yet released:
@@ -130,7 +130,7 @@ for z in plugin/build/central-bundle/plugin-bundle.zip intermine/build/central-b
          bio/postprocess/build/central-bundle/bio-postprocess-bundle.zip; do
   n=$(basename "$z" .zip)
   curl --fail-with-body -sS -X POST -H "Authorization: Bearer $TOKEN" \
-       -F "bundle=@$z" "https://central.sonatype.com/api/v1/publisher/upload?name=$n-5.1.1&publishingType=USER_MANAGED"
+       -F "bundle=@$z" "https://central.sonatype.com/api/v1/publisher/upload?name=$n-5.2.0&publishingType=USER_MANAGED"
   echo "  <- deployment id for $n"
 done
 ```
@@ -141,7 +141,7 @@ done
 
 ## 4. Release 6.0.0 (Gradle 8.14, with the plugin and build upgrade)
 
-6.0.0 ships the Gradle 8.14 build and plugin (steps 2 and 3 of `decisions/gradle-upgrade-path.md` in https://github.com/gmicklem/intermine-planning). The publishing scripts are written for Gradle 6.9.4 and also work unchanged on 7.x and 8.x (tested on 8.14.6 with JDK 17 against a sample multi-project build with a war module), so the procedure is the same as for 5.1.1:
+6.0.0 ships the Gradle 8.14 build and plugin (steps 2 and 3 of `decisions/gradle-upgrade-path.md` in https://github.com/gmicklem/intermine-planning). The publishing scripts are written for Gradle 6.9.4 and also work unchanged on 7.x and 8.x (tested on 8.14.6 with JDK 17 against a sample multi-project build with a war module), so the procedure is the same as for 5.2.0:
 
 - Steps for the 6.0.0 cut, in order (the number itself is already in the tree, see "Version bump"): (1) `grep '^intermine = ' gradle/libs.versions.toml` prints `6.0.0`, and the generated `gradle.properties` agree (`python3 -I config/lib/install_intermine.py`); (2) the full gate on the commit; (3) the five `centralBundle` builds and the upload below; (4) tag `intermine-6.0.0` on that commit; (5) after the deployments are `PUBLISHED`, raise the README version badge to 6.0.0 (it names the last published version, so it stays at 5.1.0 until then); (6) the mine forks (`humanmine`, `flymine`, `humanmine-bio-sources`, `flymine-bio-sources`) already ask for `imVersion`/`bioVersion` `6.0.+` on their `maint-2026` branches, so they start to resolve from Central by themselves and their notes about publishing the InterMine checkout locally can go; (7) the testbed of `rdfc2im` (`tools/full-build.sh`) reads the version from this catalog, so it needs no change; (8) "JDK 8 works until 6.0.0 is released" is written in `README.md`, `CONTRIBUTING.md`, [BUILDING.md](BUILDING.md), [TESTING.md](TESTING.md), `config/gradle/java-target.gradle` and the JDK matrix of `.github/workflows/im-build.yml`: once 6.0.0 is out, decide whether the JDK 8 cells stay and reword those places.
 - Run the five `centralBundle` builds with the Gradle 8.14 wrappers, then upload with the same `curl` calls (use the new version in `name=`).

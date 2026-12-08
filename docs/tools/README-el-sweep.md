@@ -30,7 +30,7 @@ Taglib functions (`fn:`, `imf:`) are not loaded, so a stub `FunctionMapper` reso
 Jasper checks argument counts against that method, so any call with another number of arguments reports
 `Function [x] specifies [1] params, but [n] were declared`.
 Those messages are the stub's doing, not the JSP's, and `ElSweep` drops them. Parse-time errors, which include the identifier check,
-are raised before the arity check, so this filter cannot hide a keyword failure. (About 170 such false positives appear without it on InterMine 5.1.1.)
+are raised before the arity check, so this filter cannot hide a keyword failure. (About 170 such false positives appear without it on InterMine 5.2.0.)
 
 ## Results
 
@@ -39,8 +39,8 @@ before the fixes reported 10 failures, all of them `.class` or other Java-keywor
 `historyBagView.jsp`, `objectView.jsp`, `tablePageLinks.jsp` and `bio/webapp/.../model/dataSourceShort.jsp` (the .class and keyword
 fixes of im-jqz.37 / im-jqz.38, applied by im-89g.17; `objectView.jsp` and `tablePageLinks.jsp` are not in 6.0.0 (removed as dead pages), so on `maint-2026` only the other four files are affected). With those fixes it reports **0 failures**.
 
-The `files=N expressions=M` counts depend on the branch: the 5.1.1 release line and `maint-2026` carry different numbers of JSP files
-and expressions, so compare the failure count, not the totals. Line numbers of the failures above are those of the unfixed 5.1.1
+The `files=N expressions=M` counts depend on the branch: the 5.2.0 release line and `maint-2026` carry different numbers of JSP files
+and expressions, so compare the failure count, not the totals. Line numbers of the failures above are those of the unfixed 5.2.0
 candidate and are only a guide.
 
 Fix pattern: use `imf:className(obj)` / `imf:simpleClassName(obj)` (`WebUtil`, `WEB-INF/functions.tld`) instead of `.class.name`,

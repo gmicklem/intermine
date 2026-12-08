@@ -80,7 +80,7 @@ Flags (from `--help`):
 
 ### Gradle version
 
-The version is not in the `.in` templates themselves (they contain `@@im_gradle_distribution_url@@`); it is the default of `--gradle_distribution_url`, `DEFAULT_GRADLE_VERSION` in `config/lib/install_intermine.py`. **Today that is Gradle 8.14.6** (the 5.1.1 release candidate, branch `release/5.1.1-candidate`, is the last 6.9.4 state). Check that constant rather than this page. To try another version without editing anything, pass `--gradle_distribution_url` (and `--gradle_distribution_sha256` for a version the script does not know).
+The version is not in the `.in` templates themselves (they contain `@@im_gradle_distribution_url@@`); it is the default of `--gradle_distribution_url`, `DEFAULT_GRADLE_VERSION` in `config/lib/install_intermine.py`. **Today that is Gradle 8.14.6** (the 5.2.0 release candidate, branch `release/5.2.0-candidate`, is the last 6.9.4 state). Check that constant rather than this page. To try another version without editing anything, pass `--gradle_distribution_url` (and `--gradle_distribution_sha256` for a version the script does not know).
 
 The committed `gradlew`, `gradlew.bat` and `gradle/wrapper/gradle-wrapper.jar` of the seven builds are the ones Gradle 8.14.6's own `gradle wrapper` writes (the jar's SHA-256 is the published `gradle-8.14.6-wrapper.jar.sha256`). The jar only downloads and starts the distribution named in the generated `gradle-wrapper.properties`; regenerate the three files when the version changes.
 
